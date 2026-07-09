@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Backlog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f13;
+  --bg2: #16161d;
+  --bg3: #1e1e28;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8e8f0;
+  --muted: #7b7b96;
+  --accent: #7c6cfc;
+  --accent2: #a594fd;
+  --accent-bg: rgba(124,108,252,0.12);
+  --playing: #22c5a0;
+  --playing-bg: rgba(34,197,160,0.12);
+  --done: #f0b429;
+  --done-bg: rgba(240,180,41,0.12);
+  --danger: #f06060;
+  --danger-bg: rgba(240,96,96,0.1);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 0 0 4rem;
+}
+
+/* ── Header ── */
+header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 1.25rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+
+.logo {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 34px; height: 34px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+
+.header-stats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hstat {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex; align-items: center; gap: 5px;
+}
+.hstat b { color: var(--text); font-weight: 600; }
+
+/* ── Main layout ── */
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+/* ── Add form ── */
+.add-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.add-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.add-grid {
+  display: grid;
+  grid-template-columns: 1fr 140px 160px auto;
+  gap: 8px;
+  align-items: center;
+}
+
+input[type=text], select {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  padding: 0 14px;
+  height: 42px;
+  outline: none;
+  width: 100%;
+  transition: border-color .15s;
+}
+
+input[type=text]::placeholder { color: var(--muted); }
+input[type=text]:focus, select:focus { border-color: var(--accent); }
+select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%237b7b96' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L2 5h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+select option { background: #1e1e28; }
+
+.btn-add {
+  height: 42px;
+  padding: 0 20px;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  white-space: nowrap;
+  transition: background .15s, transform .1s;
+}
+.btn-add:hover { background: var(--accent2); }
+.btn-add:active { transform: scale(0.97); }
+
+/* ── Toolbar ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filters {
+  display: flex;
+  gap: 4px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 4px;
+}
+
+.flt {
+  padding: 5px 14px;
+  border-radius: 30px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.flt:hover { color: var(--text); }
+.flt.active { background: var(--accent); color: #fff; }
+.flt.active.f-playing { background: var(--playing); }
+.flt.active.f-done { background: var(--done); color: #0f0f13; }
+
+.sort-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sort-label { font-size: 12px; color: var(--muted); }
+
+.sort-sel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  padding: 5px 10px;
+  height: auto;
+  min-width: 0;
+  width: auto;
+}
+
+/* ── Search ── */
+.search-wrap {
+  position: relative;
+  margin-bottom: 1rem;
+}
+.search-wrap svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+#inp-search {
+  padding-left: 40px;
+  background: var(--bg2);
+  border-color: var(--border);
+}
+
+/* ── Game list ── */
+#list { display: flex; flex-direction: column; gap: 6px; }
+
+.game-item {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 3fr auto auto auto;
+  align-items: center;
+  gap: 12px;
+  transition: border-color .15s, background .15s;
+  animation: slideIn .2s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.game-item:hover { border-color: var(--border2); background: var(--bg3); }
+.game-item.status-completado { opacity: 0.6; }
+.game-item.status-completado .game-name { text-decoration: line-through; color: var(--muted); }
+
+.game-info { min-width: 0; }
+
+.game-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+
+.game-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.meta-platform {
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-weight: 500;
+}
+
+.meta-date {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+  letter-spacing: 0.03em;
+}
+.badge-pendiente { background: rgba(255,255,255,0.06); color: var(--muted); }
+.badge-jugando   { background: var(--playing-bg); color: var(--playing); }
+.badge-completado{ background: var(--done-bg); color: var(--done); }
+
+.status-toggle {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  height: 32px;
+  padding: 0 10px;
+  cursor: pointer;
+  min-width: 110px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%237b7b96' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L2 5h12z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding-right: 26px;
+  transition: border-color .15s;
+  width: auto;
+}
+.status-toggle:hover { border-color: var(--border2); }
+
+.btn-del {
+  width: 32px; height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+  flex-shrink: 0;
+}
+.btn-del:hover { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+.btn-del svg { width: 15px; height: 15px; }
+
+/* ── Progress bar section ── */
+.progress-section {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.progress-title {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.progress-title span { font-size: 13px; color: var(--text); font-weight: 500; }
+
+.progress-bar-track {
+  height: 8px;
+  background: var(--bg3);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+}
+.progress-seg { height: 100%; border-radius: 20px; transition: width .4s ease; }
+.seg-play  { background: var(--playing); }
+.seg-done  { background: var(--done); }
+.seg-pend  { background: rgba(255,255,255,0.08); }
+
+/* ── Empty state ── */
+.empty {
+  text-align: center;
+  padding: 4rem 1rem;
+  color: var(--muted);
+}
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 1rem;
+  opacity: .4;
+}
+.empty h3 { font-size: 16px; color: var(--text); margin-bottom: 6px; font-family: 'Space Grotesk', sans-serif; }
+.empty p  { font-size: 13px; }
+
+/* ── Section headers ── */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin: 1.25rem 0 8px;
+}
+.section-header::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  header { padding: 1rem; }
+  main   { padding: 1rem; }
+  .add-grid { grid-template-columns: 1fr 1fr; }
+  .btn-add  { grid-column: span 2; justify-content: center; }
+  .game-item { grid-template-columns: 1fr auto; }
+  .status-toggle { display: none; }
+  .header-stats { display: none; }
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎮</div>
+    Mi Backlog
+  </div>
+  <div class="header-stats" id="hstats"></div>
+</header>
+
+<main>
+
+  <!-- Progress -->
+  <div class="progress-section" id="progress-section">
+    <div class="progress-title">
+      PROGRESO GENERAL
+      <span id="progress-label">0 completados</span>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-seg seg-done" id="seg-done" style="width:0%"></div>
+      <div class="progress-seg seg-play" id="seg-play" style="width:0%"></div>
+      <div class="progress-seg seg-pend" id="seg-pend" style="width:100%"></div>
+    </div>
+  </div>
+
+  <!-- Add form -->
+  <div class="add-card">
+    <div class="add-title">Añadir juego</div>
+    <div class="add-grid">
+      <input type="text" id="inp-name" placeholder="Nombre del juego..." autocomplete="off">
+      <select id="inp-plat">
+        <option>PC</option>
+        <option>PS5</option>
+        <option>PS4</option>
+        <option>PS3</option>
+        <option>Xbox</option>
+        <option>Switch</option>
+        <option>Mobile</option>
+        <option>Otro</option>
+      </select>
+      <select id="inp-status">
+        <option value="pendiente">⏳ Pendiente</option>
+        <option value="jugando">▶️ Jugando</option>
+        <option value="completado">✅ Completado</option>
+      </select>
+      <button class="btn-add" onclick="addGame()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Añadir
+      </button>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    <input type="text" id="inp-search" placeholder="Buscar juegos..." oninput="render()">
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="filters">
+      <button class="flt active" onclick="setFilter('todos',this)">Todos</button>
+      <button class="flt f-playing" onclick="setFilter('jugando',this)">Jugando</button>
+      <button class="flt" onclick="setFilter('pendiente',this)">Pendiente</button>
+      <button class="flt f-done" onclick="setFilter('completado',this)">Completado</button>
+    </div>
+    <div class="sort-wrap">
+      <span class="sort-label">Ordenar:</span>
+      <select class="sort-sel" id="sort-sel" onchange="render()">
+        <option value="added">Recientes primero</option>
+        <option value="name">Nombre A–Z</option>
+        <option value="platform">Plataforma</option>
+        <option value="status">Estado</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- List -->
+  <div id="list"></div>
+</main>
+
+<script>
+const STORAGE_KEY = 'backlog_v1';
+const STATUS_ORDER = { jugando:0, pendiente:1, completado:2 };
+const STATUS_LABEL = { pendiente:'⏳ Pendiente', jugando:'▶️ Jugando', completado:'✅ Completado' };
+
+let filter = 'todos';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+function save(games) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+}
+function getGames() { return load(); }
+
+function addGame() {
+  const name = document.getElementById('inp-name').value.trim();
+  if (!name) { document.getElementById('inp-name').focus(); return; }
+  const games = load();
+  games.unshift({
+    id: Date.now(),
+    name,
+    platform: document.getElementById('inp-plat').value,
+    status: document.getElementById('inp-status').value,
+    added: Date.now()
+  });
+  save(games);
+  document.getElementById('inp-name').value = '';
+  render();
+}
+
+function changeStatus(id, val) {
+  const games = load();
+  const g = games.find(g => g.id === id);
+  if (g) { g.status = val; save(games); render(); }
+}
+
+function deleteGame(id) {
+  if (!confirm('¿Eliminar este juego del backlog?')) return;
+  save(load().filter(g => g.id !== id));
+  render();
+}
+
+function setFilter(f, el) {
+  filter = f;
+  document.querySelectorAll('.flt').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('es-ES', { day:'numeric', month:'short', year:'numeric' });
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render() {
+  const all = load();
+  const q = document.getElementById('inp-search').value.trim().toLowerCase();
+  const sort = document.getElementById('sort-sel').value;
+
+  // Stats
+  const total = all.length;
+  const playing = all.filter(g => g.status === 'jugando').length;
+  const done = all.filter(g => g.status === 'completado').length;
+  const pend = all.filter(g => g.status === 'pendiente').length;
+
+  document.getElementById('hstats').innerHTML = `
+    <div class="hstat"><b>${total}</b> juegos</div>
+    <div class="hstat" style="color:var(--playing)"><b>${playing}</b> jugando</div>
+    <div class="hstat" style="color:var(--muted)"><b>${pend}</b> pendientes</div>
+    <div class="hstat" style="color:var(--done)"><b>${done}</b> completados</div>
+  `;
+
+  // Progress bar
+  const pDone = total ? (done/total*100).toFixed(1) : 0;
+  const pPlay = total ? (playing/total*100).toFixed(1) : 0;
+  const pPend = total ? (pend/total*100).toFixed(1) : 100;
+  document.getElementById('seg-done').style.width = pDone + '%';
+  document.getElementById('seg-play').style.width = pPlay + '%';
+  document.getElementById('seg-pend').style.width = pPend + '%';
+  document.getElementById('progress-label').textContent =
+    total ? `${done} de ${total} completados (${pDone}%)` : 'Sin juegos aún';
+
+  // Filter + search
+  let visible = all.filter(g => {
+    const matchFilter = filter === 'todos' || g.status === filter;
+    const matchSearch = !q || g.name.toLowerCase().includes(q) || g.platform.toLowerCase().includes(q);
+    return matchFilter && matchSearch;
+  });
+
+  // Sort
+  visible.sort((a,b) => {
+    if (sort === 'name')     return a.name.localeCompare(b.name);
+    if (sort === 'platform') return a.platform.localeCompare(b.platform);
+    if (sort === 'status')   return STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
+    return b.added - a.added;
+  });
+
+  const list = document.getElementById('list');
+
+  if (!visible.length) {
+    list.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">🕹️</div>
+        <h3>${q ? 'Sin resultados para "'+esc(q)+'"' : filter==='todos' ? 'Tu backlog está vacío' : 'No hay juegos en este estado'}</h3>
+        <p>${q ? 'Prueba con otro nombre o plataforma.' : 'Añade tu primer juego arriba.'}</p>
+      </div>`;
+    return;
+  }
+
+  // Group by status if sorting by status
+  if (sort === 'status') {
+    const groups = { jugando: [], pendiente: [], completado: [] };
+    visible.forEach(g => groups[g.status].push(g));
+    const labels = { jugando:'▶️ Jugando', pendiente:'⏳ Pendiente', completado:'✅ Completado' };
+    let html = '';
+    for (const [s, items] of Object.entries(groups)) {
+      if (!items.length) continue;
+      html += `<div class="section-header">${labels[s]}</div>`;
+      items.forEach(g => { html += gameHTML(g); });
+    }
+    list.innerHTML = html;
+  } else {
+    list.innerHTML = visible.map(gameHTML).join('');
+  }
+}
+
+function gameHTML(g) {
+  return `
+    <div class="game-item status-${esc(g.status)}" id="g${g.id}">
+      <div class="game-info">
+        <div class="game-name" title="${esc(g.name)}">${esc(g.name)}</div>
+        <div class="game-meta">
+          <span class="meta-platform">${esc(g.platform)}</span>
+          <span class="meta-date">Añadido ${formatDate(g.added)}</span>
+        </div>
+      </div>
+      <span class="badge badge-${esc(g.status)}">${{pendiente:'Pendiente',jugando:'Jugando',completado:'Completado'}[g.status]}</span>
+      <select class="status-toggle" onchange="changeStatus(${g.id},this.value)">
+        <option value="pendiente" ${g.status==='pendiente'?'selected':''}>⏳ Pendiente</option>
+        <option value="jugando"   ${g.status==='jugando'  ?'selected':''}>▶️ Jugando</option>
+        <option value="completado"${g.status==='completado'?'selected':''}>✅ Completado</option>
+      </select>
+      <button class="btn-del" onclick="deleteGame(${g.id})" title="Eliminar">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+      </button>
+    </div>`;
+}
+
+document.getElementById('inp-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addGame();
+});
+
+render();
+</script>
+</body>
+</html>
